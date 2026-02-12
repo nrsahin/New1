@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Login | Secure Chat</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="card">
+        <h2>Couple Chat Login</h2>
+        <input type="email" id="email" placeholder="Email">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="login()">Sign In</button>
+        <a href="https://floor-national-returning-pharmacies.trycloudflare.com/api/signup" class="redirect-link">Create Account</a>
+    </div>
+
+    <script>
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            const res = await fetch('https://floor-national-returning-pharmacies.trycloudflare.com/api/signin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                const user = data.user;
+                sessionStorage.setItem('user', JSON.stringify(user));
+                
+                // CRITICAL: Ensure user.user_id is not undefined/null here
+                if (!user.user_id) {
+                    console.error("User ID missing from server response");
+                    return;
+                }
+
+                const url = `https://floor-national-returning-pharmacies.trycloudflare.com/api/chat/check-partner/${user.user_id}`;
+                console.log("Fetching:", url); // Debugging line
+                
+                const check = await fetch(url);
+
+                if (status.has_partner) {
+                    sessionStorage.setItem('couple_id', status.couple_id);
+                    window.location.href = 'chat.html';
+                } else {
+                    window.location.href = 'add_partner.html';
+                }
+            } else {
+                alert(data.message);
+            }
+        }
+    </script>
+</body>
+</html>

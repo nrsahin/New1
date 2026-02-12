@@ -1,0 +1,13 @@
+body { font-family: sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+.card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 350px; }
+.chat-card { width: 450px; }
+input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+button { width: 100%; padding: 10px; background: #ff4b2b; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+#chat-box { height: 350px; border: 1px solid #eee; overflow-y: auto; display: flex; flex-direction: column; padding: 10px; gap: 10px; margin-bottom: 10px; }
+.msg { padding: 8px 12px; border-radius: 15px; max-width: 70%; font-size: 0.9rem; }
+.sent { align-self: flex-end; background: #ff4b2b; color: white; }
+.received { align-self: flex-start; background: #e4e6eb; }
+.input-row { display: flex; gap: 5px; }
+.input-row button { width: 80px; }
+.chat-header { display: flex; justify-content: space-between; margin-bottom: 10px; align-items: center; }
+.logout-btn { width: auto; background: #666; font-size: 0.7rem; }

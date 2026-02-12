@@ -1,0 +1,68 @@
+<div class="card">
+    <div id="request-ui">
+        <h2>Link Partner</h2>
+        <input type="text" id="partner-id" placeholder="Partner's User ID">
+        <button onclick="sendRequest()">Send Invitation</button>
+    </div>
+
+    <div id="confirm-ui" class="hidden">
+        <h2>Partner Request!</h2>
+        <p>Someone wants to link with you.</p>
+        <button onclick="acceptRequest()">Accept & Start Chat</button>
+    </div>
+
+    <div id="waiting-ui" class="hidden">
+        <h2>Waiting...</h2>
+        <p>Waiting for your partner to accept the link.</p>
+    </div>
+</div>
+
+<script>
+    const user = JSON.parse(sessionStorage.getItem('user'));
+
+    async function checkStatus() {
+        const res = await fetch(`http://localhost:5000/api/chat/check-partner/${user.user_id}`);
+        const data = await res.json();
+
+        if (data.has_partner) {
+            if (data.status === 'active') {
+                sessionStorage.setItem('couple_id', data.couple_id);
+                window.location.href = 'chat.html';
+            } else if (data.status === 'pending') {
+                if (data.i_am_sender) {
+                    toggleUI('waiting-ui');
+                } else {
+                    toggleUI('confirm-ui');
+                    window.pending_couple_id = data.couple_id;
+                }
+            }
+        }
+    }
+
+    async function sendRequest() {
+        const pId = document.getElementById('partner-id').value;
+        const res = await fetch('http://localhost:5000/api/chat/request-link', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ user_id: user.user_id, partner_id: pId })
+        });
+        const data = await res.json();
+        if(data.success) location.reload(); else alert(data.message);
+    }
+
+    async function acceptRequest() {
+        await fetch('http://localhost:5000/api/chat/accept-link', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ couple_id: window.pending_couple_id })
+        });
+        location.reload();
+    }
+
+    function toggleUI(id) {
+        document.getElementById('request-ui').classList.add('hidden');
+        document.getElementById(id).classList.remove('hidden');
+    }
+
+    checkStatus();
+</script>

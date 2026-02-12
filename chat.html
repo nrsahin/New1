@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Private Chat</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="card chat-card">
+        <div class="chat-header">
+            <span id="user-name">Chat</span>
+            <button onclick="location.href='index.html'" class="logout-btn">Exit</button>
+        </div>
+        <div id="chat-box"></div>
+        <div class="input-row">
+            <input type="text" id="msg-input" placeholder="Secure message...">
+            <button onclick="send()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const user = JSON.parse(sessionStorage.getItem('user'));
+        const coupleId = sessionStorage.getItem('couple_id');
+        const E2EE_KEY = "shared_secret_" + coupleId;
+
+        document.getElementById('user-name').innerText = user.name;
+
+        // Simple E2EE Helper
+        function crypt(text) {
+            return btoa(text.split('').map((c, i) => 
+                String.fromCharCode(c.charCodeAt(0) ^ E2EE_KEY.charCodeAt(i % E2EE_KEY.length))
+            ).join(''));
+        }
+
+        async function send() {
+            const input = document.getElementById('msg-input');
+            const encrypted = crypt(input.value);
+            await fetch('http://localhost:5000/api/chat/send', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    couple_id: coupleId,
+                    sender_id: user.user_id,
+                    encrypted_content: encrypted
+                })
+            });
+            input.value = '';
+            load();
+        }
+
+        async function load() {
+            const res = await fetch(`http://localhost:5000/api/chat/history/${coupleId}`);
+            const msgs = await res.json();
+            const box = document.getElementById('chat-box');
+            box.innerHTML = msgs.map(m => `
+                <div class="msg ${m.sender_id == user.user_id ? 'sent' : 'received'}">
+                    ${crypt(atob(m.encrypted_content))}
+                </div>
+            `).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        setInterval(load, 3000);
+        load();
+    </script>
+</body>
+</html>
